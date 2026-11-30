@@ -8,7 +8,8 @@ const LOOK_Y = 0.47;
 // Renderer, camera, studio environment (for chrome reflections) and soft lights.
 export function createStage(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  // 휴대폰은 화면이 작고 공 셰이더가 무거워 1.25배로 충분 (2~3배로 그리면 버벅임)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.75));
   renderer.setClearColor(0x000000, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

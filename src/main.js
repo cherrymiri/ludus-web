@@ -190,8 +190,12 @@ const onLoaded = (gltf) => {
       if (render) renderer.render(scene, camera);
     };
     renderer.setAnimationLoop(() => {
-      const dt = Math.min(clock.getDelta(), 1 / 30);
-      if (!paused) frame(dt);
+      // 느린 기기에서도 게임이 '슬로모션'이 되지 않게: 지난 시간만큼 1/30초씩 나눠 진행하고 마지막에 한 번만 그림
+      // (예전엔 한 프레임을 최대 1/30초로 잘라서, 휴대폰이 30fps 아래로 떨어지면 공·집게가 느리게 움직였음)
+      let d = Math.min(clock.getDelta(), 0.1);
+      if (paused) return;
+      while (d > 1 / 30 + 1e-6) { frame(1 / 30, false); d -= 1 / 30; }
+      frame(d);
     });
 
     // test / tuning hook (harmless in production): force an outcome, or step frames deterministically
